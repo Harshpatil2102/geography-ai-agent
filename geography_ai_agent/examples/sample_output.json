@@ -1,0 +1,8 @@
+{
+  "question": "What is the capital of India?",
+  "answer": "New Delhi",
+  "country": "India",
+  "category": "capital_city",
+  "success": true,
+  "message": "New Delhi is the capital of India."
+}
