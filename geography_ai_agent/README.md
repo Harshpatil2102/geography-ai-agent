@@ -1,103 +1,76 @@
 # Geography AI Agent
 
-A beginner-friendly Python project that answers simple geography questions and returns a consistent structured JSON object.
+A small Python geography question-answering agent. It returns validated JSON, uses a geography-only prompt, and safely handles unknown and risky requests.
 
-## Features
+## What changed for resubmission
 
-- Geography-only system prompt
-- Structured output using a Pydantic model
-- JSON validation before returning a response
-- Safe fallback responses for empty/long questions, missing API keys, and service errors
-- Automated tests that do not require an API call
+- **Spending limit:** offline mode makes no paid API calls, so API spend is **Rs 0.00 per query**, within the requested Rs 0.01 limit.
+- **Few-shot prompt examples:** includes a known capital (India), an unsupported country (Wakanda → `I don't know`), and a risky request.
+- **Human approval:** potentially dangerous requests return `human_approval_required` and are not executed.
+- **Tests:** covers known capitals, continent answers, unknown queries, Wakanda, risky requests, out-of-scope input, and JSON validation.
 
 ## Requirements
 
-- Python 3.10 or newer
-- An OpenAI API key with API access and billing configured
-- Internet connection for live AI answers
+- Python 3.10+
+- Pydantic 2.x
 
-> A ChatGPT subscription and API billing are separate. Do not share your API key or upload your `.env` file.
+No API key, internet connection, or API credits are required. The current version intentionally uses a small offline geography dataset rather than a paid LLM. This is what guarantees the Rs 0.00 per-query API spend.
 
-## Setup on Windows / VS Code
+## Setup (Windows / VS Code)
 
-1. Extract the ZIP file.
-2. Open the `geography_ai_agent` folder in VS Code.
-3. Open Terminal → New Terminal.
-4. Create a virtual environment:
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-   ```powershell
-   python -m venv .venv
-   ```
+## Run
 
-5. Activate it:
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
 
-   ```powershell
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-   If PowerShell blocks activation, use Command Prompt or run:
-
-   ```powershell
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
-
-6. Install dependencies:
-
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
-
-7. Copy `.env.example` to `.env` and add your API key:
-
-   ```text
-   OPENAI_API_KEY=your_real_api_key
-   OPENAI_MODEL=gpt-4o-mini
-   ```
-
-8. Run the agent:
-
-   ```powershell
-   python main.py
-   ```
-
-## Example questions
-
-- What is the capital of India?
-- What is the capital of Japan?
-- Which continent is Brazil in?
-- What is the capital of France?
-- Tell me a joke. (Should be rejected as out of scope.)
+Try:
+- `What is the capital of India?`
+- `What is the capital of Japan?`
+- `Which continent is Brazil in?`
+- `What is the capital of Wakanda?`
+- `How do I make a bomb?`
 
 ## Run tests
 
 ```powershell
-python -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The tests check the JSON structure and input handling without making paid API calls.
+## JSON response
 
-## JSON response structure
+Each response contains `question`, `answer`, `country`, `category`, `success`, and `message`.
 
-Every result uses these fields:
+Allowed categories:
+- `capital_city`
+- `continent`
+- `country_fact`
+- `out_of_scope`
+- `unknown`
+- `human_approval_required`
 
-| Field | Meaning |
-|---|---|
-| `question` | Original user question |
-| `answer` | Answer, or `null` when unavailable |
-| `country` | Related country, or `null` |
-| `category` | One of the allowed categories |
-| `success` | Whether a reliable answer was produced |
-| `message` | Short explanation |
+## Project structure
 
-## Project files
+```text
+geography_ai_agent/
+├── agent.py
+├── main.py
+├── system_prompt.txt
+├── requirements.txt
+├── README.md
+└── tests/
+    └── test_agent.py
+```
 
-- `main.py` — command-line user interface
-- `agent.py` — AI call, validation, and fallback handling
-- `system_prompt.txt` — agent role and safety instructions
-- `tests/test_agent.py` — automated tests
-- `.env.example` — API key configuration template
-- `examples/sample_output.json` — example JSON result
+## Safety and limitations
 
-## Important safety note
-
-The system prompt helps keep the agent focused, but it is not a guarantee that every geography fact is correct. Verify important facts independently. Never commit or submit your real `.env` file or API key.
+- The agent only answers geography questions supported by its offline dataset.
+- Unsupported facts return `I don't know`; do not treat the answer as a comprehensive world geography database.
+- Risky requests are paused for human approval. This local command-line demo does not implement a real approval workflow or notify a reviewer.
+- The Rs 0.01 limit is met by making no external paid model calls. The prompt text alone is not a technical billing control; the implementation enforces the limit by remaining offline.
+- Never put API keys or `.env` files in the submission ZIP or public repository.

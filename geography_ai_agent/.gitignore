@@ -1,13 +1,8 @@
-# Virtual environments
-/.venv/
+.venv/
 **/.venv/
-
-# Secrets
-.env
-**/.env
-
-# Python cache
 __pycache__/
 **/__pycache__/
 *.py[cod]
+.env
+**/.env
 .pytest_cache/
